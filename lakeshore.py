@@ -296,19 +296,13 @@ class LakeshoreController(HardwareSensorBase):
                 self.report_debug(f"reply: {reply}")
             except OSError as e:
                 if e.errno == ETIMEDOUT:
-                    reply = ''
+                    # Don't log here, because it happens a lot when the
+                    # controller is unresponsive. Keep any partial reply
+                    # and just try again.
+                    pass
             time.sleep(0.1)
 
-            if reply == '':
-                # Don't log here, because it happens a lot when the controller
-                # is unresponsive. Just try again.
-                continue
-
-        if isinstance(reply, str):
-            reply = reply.strip()
-        else:
-            reply = reply.decode('utf-8').strip()
-        return reply
+        return reply.decode('utf-8').strip()
 
     def set_celsius(self):
         """ Set units to Celsius. """
@@ -406,7 +400,7 @@ class LakeshoreController(HardwareSensorBase):
         if key is None:
             return False
 
-        reply = self.command('outmode', (key, f"{mode}", f"{sinput}", f"{powerup}"))
+        reply = self.command('outmode', [key, f"{mode}", f"{sinput}", f"{powerup}"])
         if 'OK' in reply:
             self.outputs[key]['mode'] = mode
             self.outputs[key]['input'] = sinput
@@ -446,10 +440,10 @@ class LakeshoreController(HardwareSensorBase):
         if key is None:
             return False
 
-        reply = self.command('setp', (key, f"{setpoint}"))
+        reply = self.command('setp', [key, f"{setpoint}"])
         if 'OK' in reply:
             retval = True
-            self.outputs[output]['setpoint'] = setpoint
+            self.outputs[key]['setpoint'] = setpoint
         else:
             self.report_error("Unable to set setpoint")
             retval = False
@@ -489,7 +483,7 @@ class LakeshoreController(HardwareSensorBase):
             return False
 
         if 0.1 <= pval <= 1000.0 and 0.1 <= ival <= 1000.0 and 0.0 <= dval <= 200.0:
-            reply = self.command('pid', (key, f"{pval}", f"{ival}", f"{dval}"))
+            reply = self.command('pid', [key, f"{pval}", f"{ival}", f"{dval}"])
             if 'OK' in reply:
                 retval = True
                 self.outputs[key]['p'] = pval
@@ -564,7 +558,7 @@ class LakeshoreController(HardwareSensorBase):
                 print("setpoint1\nsetpoint2")
             return retval
 
-        if item.upper() in self.sensors or item in self.outputs:
+        if item.upper() in self.sensors or (self.outputs is not None and item in self.outputs):
             if item.upper() in self.sensors:
                 retval = self.get_temperature(item)
             else:

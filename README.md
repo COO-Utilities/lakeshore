@@ -1,5 +1,7 @@
 # lakeshore_controller
 
+[![TeamCity](https://img.shields.io/github/checks-status/COO-Utilities/lakeshore/main?label=TeamCity)](http://plum.caltech.edu:8112/buildConfiguration/CooUtilities_lakeshore) [![version](https://img.shields.io/github/v/tag/COO-Utilities/lakeshore?sort=semver&label=version)](https://github.com/COO-Utilities/lakeshore/tags) ![python](https://img.shields.io/badge/python-%E2%89%A53.10-blue) <!-- teamcity-status -->
+
 Low-level Python modules to send commands to Lakeshore 224 or 336 controllers.
 
 ## Currently Supported Models
